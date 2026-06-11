@@ -18,7 +18,7 @@ function CameraRig({ phase, onZoomComplete }) {
   useFrame((_, delta) => {
     const zoomedIn = phase === 'zooming' || phase === 'boot' || phase === 'os'
     const d = Math.min(delta, 0.05)
-    const speed = zoomedIn ? 2.2 : 2.8
+    const speed = zoomedIn ? 2.6 : 2.8
 
     const goalPos = zoomedIn ? SCREEN_POS : DESK_POS
     const goalLook = zoomedIn ? SCREEN_LOOK : DESK_LOOK
@@ -34,7 +34,9 @@ function CameraRig({ phase, onZoomComplete }) {
     target.current.lerp(goalLook, 1 - Math.exp(-speed * d))
     camera.lookAt(target.current)
 
-    if (phase === 'zooming' && !done.current && camera.position.distanceTo(SCREEN_POS) < 0.09) {
+    // Hand off to the boot screen while the camera is still settling — the
+    // OS layer fades in over it, so waiting for full convergence reads as a hang.
+    if (phase === 'zooming' && !done.current && camera.position.distanceTo(SCREEN_POS) < 0.45) {
       done.current = true
       onZoomComplete()
     }

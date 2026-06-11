@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const LINES = [
   'lumenOS 3.1 — "Aurora"',
@@ -8,31 +8,40 @@ const LINES = [
   'restoring workspace for annas',
 ]
 
+const BOOT_MS = 2600
+const LINE_MS = 380
+const FADE_MS = 700
+
 export default function BootSequence({ onComplete }) {
   const [lineCount, setLineCount] = useState(0)
   const [progress, setProgress] = useState(0)
   const [leaving, setLeaving] = useState(false)
+  const finished = useRef(false)
 
+  // Time-based boot so duration is identical regardless of frame rate or
+  // timer throttling; completion fires exactly once via the ref guard.
   useEffect(() => {
-    const lineTimer = setInterval(() => {
-      setLineCount((n) => (n < LINES.length ? n + 1 : n))
-    }, 380)
-    const progTimer = setInterval(() => {
-      setProgress((p) => Math.min(100, p + 2 + Math.random() * 4))
-    }, 60)
-    return () => {
-      clearInterval(lineTimer)
-      clearInterval(progTimer)
+    const start = performance.now()
+    let raf
+    const tick = (now) => {
+      const elapsed = now - start
+      const t = Math.min(1, elapsed / BOOT_MS)
+      // ease-out so the bar starts brisk and lands softly
+      setProgress((1 - Math.pow(1 - t, 2)) * 100)
+      setLineCount(Math.min(LINES.length, Math.floor(elapsed / LINE_MS)))
+      if (t >= 1) {
+        if (!finished.current) {
+          finished.current = true
+          setLeaving(true)
+          setTimeout(onComplete, FADE_MS)
+        }
+        return
+      }
+      raf = requestAnimationFrame(tick)
     }
-  }, [])
-
-  useEffect(() => {
-    if (progress >= 100 && !leaving) {
-      setLeaving(true)
-      const t = setTimeout(onComplete, 700)
-      return () => clearTimeout(t)
-    }
-  }, [progress, leaving, onComplete])
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [onComplete])
 
   return (
     <div className={`boot ${leaving ? 'boot--leaving' : ''}`}>
