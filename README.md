@@ -1,8 +1,28 @@
-# Annas Setiawan — Interactive Portfolio
+# Annas' Studio — A Cozy Game Portfolio
 
-An interactive UI/UX designer portfolio built with React, Three.js and React Three Fiber.
+The UI/UX portfolio of **Annas Setiawan**, playable as a cozy pixel-art room.
 
-The experience starts at a first-person view of a designer's desk. Click the monitor to zoom in, watch **lumenOS** (a fictional desktop OS) boot, then explore the portfolio through a functional mini desktop: draggable windows, desktop icons, a dock, a menu bar and a power button that returns you to the desk.
+Walk a tiny Annas around his colorful studio — brick walls, string lights, a
+neon sign, succulents everywhere and a sleeping cat — and interact with the
+furniture to open each portfolio section, RPG style:
+
+| Object        | Section      |
+| ------------- | ------------ |
+| Desk monitor  | Projects     |
+| Bookshelf     | Case Studies |
+| Work table    | Skills       |
+| Comfy sofa    | About Annas  |
+| Cabinet       | Resume       |
+| Mailbox       | Contact      |
+| The cat       | 🤫           |
+
+A quest HUD tracks which sections you've explored; find all six to complete
+the quest.
+
+## Controls
+
+- **Desktop:** WASD / arrow keys to walk, **E** (or Enter/Space) to interact, Esc to close panels
+- **Touch:** virtual joystick to walk, ✦ button to interact
 
 ## Run it
 
@@ -17,23 +37,25 @@ npm run preview  # preview the production build
 
 ```
 src/
-  App.jsx                 # phase state machine: desk → zooming → boot → os
-  data/portfolio.js       # all portfolio content (edit this to make it yours)
-  scene/
-    DeskScene.jsx         # R3F canvas, lighting, camera rig with smooth zoom
-    Desk.jsx              # desk, keyboard, mouse, lamp, PC tower, plant, mug
-    Monitor.jsx           # monitor with hover glow + click-to-enter screen
-  os/
-    BootSequence.jsx      # lumenOS boot animation
-    Desktop.jsx           # wallpaper, menubar, desktop icons, dock, window manager
-    OSWindow.jsx          # draggable / focusable / closable window
-    windowContent.jsx     # Profile, Projects, Case Studies, Skills, Resume, Contact
-    icons.jsx             # inline SVG glyph set
-  styles/                 # global + OS styling
+  App.jsx               # title screen, quest/visited state, dialog routing
+  data/portfolio.js     # all portfolio content (edit this to make it yours)
+  game/
+    constants.js        # virtual resolution, palette, movement tuning
+    sprites.js          # procedural pixel-art character (4 directions, walk cycle)
+    world.js            # the room: floor/walls/decor, furniture, collision, interactables
+    Game.jsx            # canvas game loop, input (keyboard + joystick), depth sorting
+    audio.js            # tiny WebAudio chiptune blips (no audio files)
+  ui/
+    Hud.jsx             # player card, current-task quest panel, controls hint
+    Dialog.jsx          # game-style dialog panels for each portfolio section
+  styles/global.css     # pixel-panel chrome, dialogs, HUD, touch controls
 ```
 
 ## Notes
 
-- All content lives in `src/data/portfolio.js` — swap in your own bio, projects and links.
-- No external 3D models, textures, fonts or icon libraries are fetched at runtime; everything is procedural, so it loads fast and works offline.
-- Responsive: on small screens the OS windows go near-fullscreen and the icon grid reflows.
+- Everything is procedural — no sprite sheets, fonts, models or sounds are
+  fetched at runtime. The whole room is drawn with `fillRect` on a 352×240
+  canvas scaled up with `image-rendering: pixelated`.
+- All portfolio content lives in `src/data/portfolio.js`.
+- Works on desktop and mobile (touch controls appear automatically on
+  coarse-pointer devices).
